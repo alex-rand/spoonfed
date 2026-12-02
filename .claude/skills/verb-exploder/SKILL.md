@@ -36,6 +36,22 @@ The script accepts:
 - `--profile` (default `Alex`) — Anki profile name, used by the audio function
 - `--no-vocab` — skip the known-vocab injection (default behavior is to sample ~150 known words from the learned deck and prefer them in generated sentences, mirroring the GUI's checkbox)
 
+- `--set` (default `core`) — which tense set of `prompts/verb_exploder/<language>.yaml` to generate. `core` is the main 88-row grid. Turkish also has `extension` (39 rows: real conditional `-(I)rsA` 🔗, past continuous `-(I)yordu` 🎞️, and `mI` questions — base tense emoji + ❓, tag `polarity::question`). A verb's full coverage is one run per set.
+- `--csv-out FILE` — generate and structure-check the sentences, write them to FILE and stop (no audio, nothing added). Proofread/edit the file, then:
+- `--csv-in FILE` — skip generation and make cards from FILE.
+- `--skip-existing` — skip rows whose verb + tense + person + polarity already has a note (safe re-runs / backfills).
+- `--suspend` — suspend the new cards after adding them (staging a new tense).
+
+Backfilling the extension set for a verb that already has its core grid:
+
+```bash
+python .claude/skills/verb-exploder/run.py gelmek --model opus --set extension --csv-out /tmp/gelmek.csv
+# proofread /tmp/gelmek.csv, then
+python .claude/skills/verb-exploder/run.py gelmek --model opus --set extension --csv-in /tmp/gelmek.csv --skip-existing --suspend
+```
+
+The run now refuses to generate audio if the CSV has a malformed cloze or does not match the set's grid (missing / duplicate / foreign rows). The `verb::` tag reuses the spelling already in the collection (e.g. `verb::Başlamak`).
+
 Expected runtime: ~2-4 minutes total (Claude generation ~1-2 min, then ElevenLabs audio for 84 sentences ~1-2 min).
 
 ## After the run

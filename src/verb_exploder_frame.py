@@ -11,63 +11,8 @@ from utils.audio_generating_functions import generate_audio
 from utils.anki_connect_functions import *
 from utils.prompt_loader import load_prompt
 
-TENSE_EMOJI = {
-    'present continuous': '🔔',
-    'aorist': '⬇️',
-    'future': '➡️',
-    'past definite': '⬅️',
-    'past narrative': '👂',
-    'necessitative': '⚠️',
-    'ability': '🔑',
-    'conditional': '🔀',
-    'imperative': '🙏',
-}
-NEGATION_EMOJI = '🚫'
-
-
-def add_tense_emojis(sentence, conjugation):
-    """Wrap a sentence with tense and polarity emojis based on its conjugation label."""
-    conj_lower = conjugation.lower()
-    tense_emoji = ''
-    for tense_name, emoji in TENSE_EMOJI.items():
-        if tense_name in conj_lower:
-            tense_emoji = emoji
-            break
-    if not tense_emoji:
-        return sentence
-    is_negative = 'negative' in conj_lower
-    if is_negative:
-        return f"{tense_emoji}{NEGATION_EMOJI} {sentence} {NEGATION_EMOJI}{tense_emoji}"
-    return f"{tense_emoji} {sentence} {tense_emoji}"
-
-
-PERSON_MAP = {
-    '1st person singular': '1sg',
-    '2nd person singular': '2sg',
-    '3rd person singular': '3sg',
-    '1st person plural': '1pl',
-    '2nd person plural': '2pl',
-    '3rd person plural': '3pl',
-}
-
-
-def conjugation_to_tags(conjugation):
-    """Parse a Turkish conjugation label into a list of Anki nested tags."""
-    conj_lower = conjugation.lower()
-    tags = []
-    for tense_name in TENSE_EMOJI:
-        if tense_name in conj_lower:
-            tags.append(f"tense::{tense_name.replace(' ', '-')}")
-            break
-    for person_label, short in PERSON_MAP.items():
-        if person_label in conj_lower:
-            tags.append(f"person::{short}")
-            break
-    if 'negative' in conj_lower:
-        tags.append('polarity::negative')
-    elif 'affirmative' in conj_lower:
-        tags.append('polarity::affirmative')
-    return tags
+# Tense emojis / tags come from prompts/verb_exploder/<language>.yaml (`tenses:`)
+from utils.verb_exploder_config import add_tense_emojis, conjugation_to_tags, has_tenses
 
 
 class VerbExploderFrameQt(GeneratingFrameQt):
@@ -252,10 +197,13 @@ class VerbExploderFrameQt(GeneratingFrameQt):
         # Create a DataFrame from the collected data
         export_df = pd.DataFrame(export_data)
         
-        # Add tense/polarity emojis to sentences based on conjugation labels (Turkish only)
-        if self.controller.selected_language == "Turkish":
+        # Add tense/polarity emojis to sentences based on conjugation labels
+        # (only languages whose prompt file lists structured `tenses:`)
+        language = self.controller.selected_language
+        structured = has_tenses(language)
+        if structured:
             export_df['sentence'] = export_df.apply(
-                lambda row: add_tense_emojis(row['sentence'], row['conjugation']), axis=1
+                lambda row: add_tense_emojis(row['sentence'], row['conjugation'], language), axis=1
             )
 
         # If the 'audio' checkbox is checked then generate the audio files and pack them into Anki's media folder
@@ -265,8 +213,6 @@ class VerbExploderFrameQt(GeneratingFrameQt):
         else: export_df['audio'] = ' '
         
         # Create the cards in Anki
-        is_turkish = self.controller.selected_language == "Turkish"
-
         # Record which verb these cards belong to so the i+1 feature can later
         # treat it as a 'known verb' (read back from this tag).
         verb_tag = verb_to_tag(self.verb_input.text())
@@ -282,7 +228,7 @@ class VerbExploderFrameQt(GeneratingFrameQt):
                 'Translation': row['translation'],
                 'Audio': row['audio']
             },
-            extra_tags=(conjugation_to_tags(row['conjugation']) if is_turkish else []) + [verb_tag],
+            extra_tags=(conjugation_to_tags(row['conjugation'], language) if structured else []) + [verb_tag],
         ), axis=1)
 
         if result.eq("success").all():

@@ -33,3 +33,19 @@ grammar_instruction: ""
 tense_list: "Remember to include sentences in the first, second, and third person, for each of the past, present, future, imperative, and conditional tenses."
 conjugation_extra: ""
 vocab_instruction: ""
+
+# ── Structured side (read by code, not by the LLM) ──────────────────
+# How conjugation labels map to tags/emojis. A language opts in by listing
+# `tenses:` in its own file; without that list there are no emojis, no
+# tense/person/polarity tags and no grid check.
+persons:
+  1st person singular: 1sg
+  2nd person singular: 2sg
+  3rd person singular: 3sg
+  1st person plural: 1pl
+  2nd person plural: 2pl
+  3rd person plural: 3pl
+negation_emoji: "🚫"
+# a yes/no question (polarity "question") gets this just inside the tense emoji, like 🚫
+question_emoji: "❓"
+tenses: []

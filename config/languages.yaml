@@ -1,0 +1,49 @@
+# Language settings shared by everything that makes cards WITHOUT the GUI:
+# the verb-exploder skill (.claude/skills/verb-exploder/run.py) and the Anki
+# server's chat tools (anki-server fetches this file from GitHub master, so a
+# push is all it takes to update the claude.ai connector).
+#
+# The GUI keeps its own copy of decks / note types in database.db
+# (Language Configuration screen). When you add a language there, add it here
+# too. Verb-exploder tenses live next to their prompt, in
+# prompts/verb_exploder/<language>.yaml (`tenses:`).
+
+# Free-text house rules handed to chat models before they write cards.
+conventions:
+  - "Style: conversational, first-person, natural sentences — things a person would actually say; quotes and dialogue are welcome. No artificial length limit."
+  - "i+1: ground each sentence in vocabulary Alex already knows, with one new element per card. Check for an existing similar card before adding."
+  - "Alex reads English, French, Spanish, Mandarin and Hindi — an occasional multilingual prompt on a card front is welcome."
+  - "Tag every card: spoonfed, claude-phone, plus the semantic tags that apply: verb::<lemma>, tense::<tense-with-hyphens>, person::<1sg..3pl>, polarity::affirmative|negative."
+  - "Always generate audio from the plain target-language sentence (no HTML, cloze markup or emojis) and put the returned [sound:...] tag at the end of the answer field."
+  - "On conjugation-drill cards, wrap the sentence in its tense emoji (see each language's verb_exploder.tenses); a negative form also gets the negation emoji just inside, on both sides."
+
+languages:
+  Turkish:
+    learned_deck: "Turkish::Known"
+    new_deck: "Turkish::Learning"      # vocabulary Alex hasn't seen at all
+    # note types (and their fields) mined for known vocabulary
+    vocab_fields:
+      turkish-front: [Front]
+      turkish-back: [Back]
+      "Basic+": [Back]
+      Basic-10b04: [Front]
+    # everything NOT matching survives as a vocabulary character
+    chars: "[^a-zA-ZÀ-ÿğĞıİşŞçÇöÖüÜ \n]"
+    notes:
+      - "Simple cards: note type turkish-back — Front = English prompt, Back = Turkish sentence + sound tag."
+
+  Hindi:
+    learned_deck: "देवनागरी::मैंने सीखा"
+    new_deck: "देवनागरी::मैं सीखना चाहता हूँ"
+    vocab_fields:
+      Basic-10b04: [Front, Back]
+      "Memrise - ! Hindi Alphabet (Devanagri) (audio) ! - Hindi": [Hindi, English]
+    chars: "[^ऀ-ॿ \n]"
+
+  French:
+    learned_deck: "French Decrystalized"
+    new_deck: "French Decrystalized"
+    vocab_fields:
+      Basic-10b04: [Front, Back]
+    chars: "[^a-zA-ZÀ-ÿœŒ \n]"
+    elevenlabs_voice: "r7gc4KEJhGwyEQx71Tx1"   # others use the default Alex-clone voice

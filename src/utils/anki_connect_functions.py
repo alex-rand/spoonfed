@@ -180,7 +180,13 @@ def remove_non_language_tokens(text, language):
         Returns:
         - str: The filtered text containing only characters of the specified language.
         """
-        if language == 'Hindi':
+        # config/languages.yaml wins (shared with the Anki server); the
+        # table below covers languages not configured there.
+        from utils.verb_exploder_config import language_settings
+        shared = language_settings(language) or {}
+        if shared.get("chars"):
+            pattern = shared["chars"]
+        elif language == 'Hindi':
             pattern = "[^\u0900-\u097F \n]"
         elif language == 'Arabic':
             pattern = "[^\u0600-\u06FF \n]"
