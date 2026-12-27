@@ -16,6 +16,7 @@ conventions:
   - "Tag every card: spoonfed, claude-phone, plus the semantic tags that apply: verb::<lemma>, tense::<tense-with-hyphens>, person::<1sg..3pl>, polarity::affirmative|negative."
   - "Always generate audio from the plain target-language sentence (no HTML, cloze markup or emojis) and put the returned [sound:...] tag at the end of the answer field."
   - "On conjugation-drill cards, wrap the sentence in its tense emoji (see each language's verb_exploder.tenses); a negative form also gets the negation emoji just inside, on both sides."
+  - "After every Turkish verb-exploder run, suspend most of the new cards without asking (the connector's `anki` tool: findCards, then suspend). Keep ONE person per verb, rotating 1sg > 2sg > 3sg > 1pl > 2pl > 3pl from the previous run's active cards. For that person keep only aorist (aff + neg), past narrative, necessitative, ability (aff + neg), conditional and the affirmative imperative (optative for 1sg/1pl, 3sg imperative for 3pl), plus the aorist and ability questions if the extension set was run (3pl: the 3sg aorist question). Suspend all present continuous, past definite, future, real conditional and past continuous cards and every other person. Touch only the new run's cards, and say which person was kept."
 
 languages:
   Turkish:

@@ -56,7 +56,18 @@ Expected runtime: ~2-4 minutes total (Claude generation ~1-2 min, then ElevenLab
 
 ## After the run
 
-Following each run, suggest the user invoke `/suspend-advanced-tenses` to suspend the conditional / imperative / necessitative / past-narrative cards that were just created — that workflow is the established companion to verb-exploder.
+Always suspend most of the new Turkish cards, without asking. A run creates the whole grid, but only about 8 cards stay active: **one person per verb, harder tenses only**.
+
+1. **Pick the person.** It rotates from verb to verb: 1sg → 2sg → 3sg → 1pl → 2pl → 3pl → 1sg. Find the most recent earlier run (`tag:verb-exploder -is:suspended added:60`, newest note IDs), see which person its active cards share, and take the next one.
+2. **Keep active, for that person only:**
+   - core: aorist (affirmative + negative), past narrative, necessitative, ability (affirmative + negative), conditional, and the affirmative imperative (optative for 1sg / 1pl; the 3sg imperative for 3pl)
+   - extension, if it was run: the aorist question and the ability question (for 3pl use the 3sg aorist question). If the grid has no such form for the person, keep nothing in its place.
+3. **Suspend everything else from the run**: all of present continuous, past definite and future (the easy tenses), all of real conditional and past continuous, and every other person.
+4. Check that kept + suspended equals the number of cards created, then tell the user which person was kept.
+
+Only touch cards from this run (`tag:verb::<lemma>`), and never re-suspend cards of a verb the user has already been studying. With AnkiConnect: `findCards` for the cards to keep, `findCards` with that query negated for the rest, then `suspend`.
+
+Do not follow a run with `/suspend-advanced-tenses`: it suspends necessitative and past-narrative cards across the whole collection, including the ones kept here.
 
 ## Failure modes
 
